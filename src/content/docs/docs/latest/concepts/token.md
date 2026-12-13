@@ -6,7 +6,9 @@ sidebar:
 ---
 
 The access tokens that Orgkeep's users and service accounts get carry what their organisation bought and what their
-teams give them. This page shows what that looks like, and how an API reads it. The examples are those of the
+teams give them. This page shows what that looks like, and how an API reads it. For a Java API, the library
+[orgkeep-token](https://github.com/orgkeep/orgkeep-token) (`org.orgkeep:orgkeep-token`) reads it for you, and what an
+API then does with it is in the [guide for integrators](../../guides/integrators/). The examples are those of the
 [demo stack](../../getting-started/), so you can reproduce them: the realm owner sees the claims that a member would
 get with **Token preview** in the dashboard (the page of a member, or of a team).
 
@@ -34,8 +36,15 @@ A few rules:
   never a bare array, so that keys can be added later without breaking the format.
 - The claims are **flat**: the name `prod.billing.search` is one claim whose name contains dots, not three nested
   objects. An API reads the quotas of a call with a single `getClaim("prod.billing.search")`, and the quotas of a whole
-  catalog by taking the claims whose name starts with `prod.`.
+  catalog by taking the claims whose name starts with `prod.` (the Java library does it with
+  `token.catalog("prod").pools("billing", "search")`, see the [guide for integrators](../../guides/integrators/)).
 - `quotas` is always an array, even with one pool (see [Quotas and pools](../quotas/)).
+- A pool has four keys, always in this order: `pool`, `quota` (the number), `limit` and `cycle`. `limit` is the rule when
+  the quota is reached, and it is only written when it is `"soft"`: **a pool without `limit` is hard**. Team pools never
+  have one (see [Hard and soft limits](../quotas/#hard-and-soft-limits)).
+- Add nothing to your reader that depends on more than these names: a reader **ignores the keys it does not know**,
+  takes the default of a key that is missing, and accepts an unknown `cycle` or `limit` without failing (it reads an
+  unknown `limit` as hard). New keys may be added to any object, existing ones keep their meaning.
 - The order of the roles, and of the pools in a `quotas` array, is not guaranteed.
 - A feature that is not metered (`billing:stats`) has no claim: its role is enough. A user who only has features without
   a quota has no quota claim for the product (if the product has parameters, `<catalog>.<product>` still holds
@@ -55,13 +64,14 @@ product `billing` of the catalog `products`, which `acme` bought for 1000 a mont
 
 ```json
 {
+  "organization": ["acme"],
   "resource_access": {
     "org-acme": { "roles": ["org-user"] },
     "products": { "roles": ["billing"] }
   },
   "products.billing": {
     "quotas": [
-      { "pool": "/", "limit": 1000, "cycle": "monthly" }
+      { "pool": "/", "quota": 1000, "cycle": "monthly" }
     ]
   }
 }
@@ -87,8 +97,8 @@ organisation, `monthly`). The same member now gets two pools:
   },
   "products.billing": {
     "quotas": [
-      { "pool": "/",      "limit": 1000, "cycle": "monthly" },
-      { "pool": "/users", "limit": 300,  "cycle": "monthly" }
+      { "pool": "/",      "quota": 1000, "cycle": "monthly" },
+      { "pool": "/users", "quota": 300,  "cycle": "monthly" }
     ]
   }
 }
@@ -118,12 +128,12 @@ parts of the token for `prod` are shown:
   },
   "prod.billing.search": {
     "quotas": [
-      { "pool": "/", "limit": 200, "cycle": "daily" }
+      { "pool": "/", "quota": 200, "cycle": "daily" }
     ]
   },
   "prod.billing.dig": {
     "quotas": [
-      { "pool": "/", "limit": 100, "cycle": "daily" }
+      { "pool": "/", "quota": 100, "cycle": "daily" }
     ]
   }
 }
@@ -157,18 +167,18 @@ Token asked with `scope=openid prod`:
   },
   "prod.billing.search": {
     "quotas": [
-      { "pool": "/",      "limit": 200, "cycle": "daily" },
-      { "pool": "/sales", "limit": 50,  "cycle": "daily" }
+      { "pool": "/",      "quota": 200, "cycle": "daily" },
+      { "pool": "/sales", "quota": 50,  "cycle": "daily" }
     ]
   },
   "prod.shop.search": {
     "quotas": [
-      { "pool": "/", "limit": 100, "cycle": "daily" }
+      { "pool": "/", "quota": 100, "limit": "soft", "cycle": "daily" }
     ]
   },
   "products.billing": {
     "quotas": [
-      { "pool": "/", "limit": 1000, "cycle": "monthly" }
+      { "pool": "/", "quota": 1000, "cycle": "monthly" }
     ]
   }
 }
@@ -179,7 +189,8 @@ The same token has everything at once:
 - two catalogs, `prod` (asked for) and `products` (a default one of the login client);
 - two products of `prod`, so the features are prefixed (`billing:search`, `shop:search`);
 - for `billing:search`, **two pools** (the organisation and the team `sales`), for `shop:search` **a single pool**: the
-  team `sales` gives `shop` without a team quota;
+  team `sales` gives `shop` without a team quota. This pool is **soft** (`"limit": "soft"`): the organisation is
+  postpaid for `search` on `shop` in `prod`, see [Quotas and pools](../quotas/#hard-and-soft-limits);
 - `billing:stats` and `shop:write` have no claim.
 
 Compare with the real thing: ask for the token of `paul` as in [Getting started](../../getting-started/#first-steps), or
@@ -198,18 +209,18 @@ new (the larger quotas of the sandbox, and no team quota there):
   },
   "prod.billing.search": {
     "quotas": [
-      { "pool": "/",      "limit": 200, "cycle": "daily" },
-      { "pool": "/sales", "limit": 50,  "cycle": "daily" }
+      { "pool": "/",      "quota": 200, "cycle": "daily" },
+      { "pool": "/sales", "quota": 50,  "cycle": "daily" }
     ]
   },
   "prod.shop.search": {
-    "quotas": [{ "pool": "/", "limit": 100, "cycle": "daily" }]
+    "quotas": [{ "pool": "/", "quota": 100, "limit": "soft", "cycle": "daily" }]
   },
   "sandbox.billing.search": {
-    "quotas": [{ "pool": "/", "limit": 1000, "cycle": "daily" }]
+    "quotas": [{ "pool": "/", "quota": 1000, "cycle": "daily" }]
   },
   "sandbox.shop.search": {
-    "quotas": [{ "pool": "/", "limit": 1000, "cycle": "daily" }]
+    "quotas": [{ "pool": "/", "quota": 1000, "cycle": "daily" }]
   }
 }
 ```
@@ -233,8 +244,8 @@ assigned to an organisation at 1000 a month, with a team `ops` that has a team q
   "prod.shop-repository": {
     "params": { "region": "eu", "seats": 10 },
     "quotas": [
-      { "pool": "/",    "limit": 1000, "cycle": "monthly" },
-      { "pool": "/ops", "limit": 300,  "cycle": "monthly" }
+      { "pool": "/",    "quota": 1000, "cycle": "monthly" },
+      { "pool": "/ops", "quota": 300,  "cycle": "monthly" }
     ]
   }
 }
@@ -253,7 +264,7 @@ product:
   },
   "prod.billing.search": {
     "quotas": [
-      { "pool": "/", "limit": 200, "cycle": "daily" }
+      { "pool": "/", "quota": 200, "cycle": "daily" }
     ]
   }
 }
@@ -284,7 +295,7 @@ of this team:
   },
   "prod.billing.search": {
     "quotas": [
-      { "pool": "/", "limit": 200, "cycle": "daily" }
+      { "pool": "/", "quota": 200, "cycle": "daily" }
     ]
   }
 }
@@ -292,7 +303,8 @@ of this team:
 
 - The claim `organization` is the native one of Keycloak, an array of the aliases of the organisation: it is what lets
   the API key its counters by organisation (see [Quotas and pools](../quotas/#the-key-of-a-counter)). A person's token
-  has no such claim, its organisation is the key `org-acme` of `resource_access`.
+  carries the same claim (`organization` is a default scope of the login client); the difference is that a member also
+  has the key `org-acme` of `resource_access`, with its roles in the organisation, and a service account has none.
 - There is no role of the organisation (no `org-acme` in `resource_access`): a service account cannot call the
   management API of Orgkeep.
 - A catalog role given directly by the realm owner (a reserved one such as `anonymous`) also comes out in
@@ -312,7 +324,7 @@ Each catalog is an **optional client scope**: the token holds a catalog (`resour
 - the application asks for it with `scope=<catalog>`.
 
 For the **login client** of the realm (the one named after the realm, shared by all the organisations) the defaults are
-chosen by the realm owner, on the **Login client** page of the dashboard. A new realm has `products` as the only default;
+chosen by the realm owner, on the **Configuration** page of the dashboard, **Applications** tab. A new realm has `products` as the only default;
 a new catalog is added as optional. A service account has the defaults that its org admin chose, among the catalogs
 where the organisation has a product, and can ask for the others of those catalogs with `scope`. With no default at all, the application
 has to ask for every catalog it needs.
@@ -346,7 +358,7 @@ A full token grows with the rights of the user. Orgkeep can instead issue **ligh
 size, with no roles, no catalogs, no profile, that the APIs of the realm owner exchange for the full content by
 **introspection** (RFC 7662).
 
-The realm owner turns this on for every API at once, with **Lightweight tokens** on the **Login client** page of the
+The realm owner turns this on for every API at once, with **Lightweight tokens** on the **Configuration** page (**Tokens** tab) of the
 dashboard (`lightweightTokens` in `PUT /api/admin/login-client`). It applies to the **tokens of the login client** (the
 tokens of the users of the organisations): the tokens of the service accounts stay full unless the realm owner switches
 them (see below), and the ones used to call the REST API of Orgkeep always stay full. Every API that receives user tokens must then introspect. A lightweight token carries the claim
@@ -367,7 +379,7 @@ The tokens of a **service account** have their own switch, which only the realm 
 tokens** switch on the page of the service account in the dashboard (the name in the list of the service accounts of
 the organisation), or `PUT /api/admin/organisations/{org}/service-accounts/{sa}/settings` with `lightweightTokens`. The
 org admins neither see nor change it. The realm owner also sets a **default for the new service accounts**, in the
-**Service accounts** section of the **Login client** page, or with `PUT /api/admin/service-accounts/settings`: it
+**Service accounts** section of the **Tokens** tab of **Configuration**, or with `PUT /api/admin/service-accounts/settings`: it
 applies to the service accounts created afterwards and leaves the existing ones unchanged. Once switched, the
 tokens of a service account are lightweight like the users' ones, so the roles and the `organization` claim are only in the introspection.
 
@@ -385,8 +397,8 @@ of the previous sections (the claims of the other catalogs and the standard ones
   },
   "prod.billing.search": {
     "quotas": [
-      { "pool": "/",      "limit": 200, "cycle": "daily" },
-      { "pool": "/sales", "limit": 50,  "cycle": "daily" }
+      { "pool": "/",      "quota": 200, "cycle": "daily" },
+      { "pool": "/sales", "quota": 50,  "cycle": "daily" }
     ]
   }
 }

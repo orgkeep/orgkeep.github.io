@@ -70,6 +70,14 @@ catalog: delete the realm and start again.
 | `ORGKEEP_OWNER_TEMPORARY_PASSWORD` | `true` | The owner must change the password at the first login |
 | `ORGKEEP_MODE` | `on-prem` | `on-prem`: the realm owner also gets the Keycloak admin console of the realm. `saas` is reserved for the hosted offer |
 
+### Languages of the login pages
+
+A realm created by Orgkeep has internationalisation on, with English and French as languages and English as the
+default. Keycloak's login pages (the dashboard's and those of the organisation users) follow the browser language and
+show a language list. Change the languages in the Keycloak console (Realm settings > Localization): Orgkeep never
+changes them again after the creation. A realm created by an older version has internationalisation off: enable it
+there.
+
 ### The configuration decides who the realm owner is
 
 In `on-prem` mode, at every startup on an existing realm, the user named by `ORGKEEP_OWNER_USERNAME` (or by
@@ -112,6 +120,8 @@ address is required: Orgkeep refuses to start without `ORGKEEP_SMTP_FROM`.
 | `ORGKEEP_SMTP_STARTTLS` / `ORGKEEP_SMTP_SSL` | `false` | |
 | `ORGKEEP_INVITATION_LINK_LIFESPAN` | `72h` | Validity of the link of the invitation email |
 | `ORGKEEP_LOCKS_MAX_WAIT` | `2s` | How long a short write (adding or removing a member, creating an organisation) waits for a change in progress on the same organisation before answering `409`. Enabling, disabling and deleting an organisation never wait |
+| `ORGKEEP_ORGANISATIONS_OPERATIONS_CONCURRENCY` | `2` | Organisations enabled or disabled at the same time in the background (at least 1). The members of one organisation are processed one by one |
+| `ORGKEEP_ORGANISATIONS_OPERATIONS_RETRY_DELAYS` | `10s,1m,5m` | Delay before each retry of a failed enable or disable: its size is the number of retries, after which the operation is reported as failed on the organisation |
 
 ## Login security
 
