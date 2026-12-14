@@ -57,12 +57,12 @@
           <tbody>
             <tr>
               <td><code>orgkeep/orgkeep-core</code></td>
-              <td>White label core (REST API only)</td>
+              <td>The REST API</td>
               <td><a href="https://github.com/orgkeep/orgkeep/pkgs/container/orgkeep-core">View on GHCR &rarr;</a></td>
             </tr>
             <tr>
               <td><code>orgkeep/orgkeep</code></td>
-              <td>White label core (REST API + frontend)</td>
+              <td>The REST API and the dashboard</td>
               <td><a href="https://github.com/orgkeep/orgkeep/pkgs/container/orgkeep">View on GHCR &rarr;</a></td>
             </tr>
             <tr>
@@ -75,8 +75,8 @@
       </div>
 
       <p>
-        Images are tagged by release (for example <code>:0.1.0</code>) as well as <code>:latest</code>. Pin a version
-        in production &mdash; Orgkeep is still 0.x, with no upgrade path between versions yet.
+        Images are tagged by release (for example <code>:0.4.0</code>) as well as <code>:latest</code>. Pin a version
+        in production &mdash; Orgkeep is still 0.x, with no upgrade path between versions.
       </p>
 
       <h3 class="subhead">Try the demo stack</h3>
@@ -93,10 +93,58 @@ docker compose up -d --build</code></pre>
         the demo accounts and the first screens to look at.
       </p>
       <p>
-        Orgkeep is an <strong>early preview</strong>: ready to be tried, not yet to run in production, with no
-        upgrade path between 0.x versions and no service accounts yet. The
-        <a href="https://github.com/orgkeep/orgkeep#readme">README</a> lists the known limitations, and your
-        feedback is welcome in the <a href="https://github.com/orgkeep/orgkeep/issues">issues</a>.
+        Orgkeep is an <strong>early preview (0.x)</strong>: ready to be tried, including in production behind a
+        reverse proxy (see the <a href="/docs/latest/deploy/production/">production deployment guide</a>). There is
+        no upgrade path between 0.x versions: a change of format applies to new objects only, and a realm may have
+        to be created again. The <a href="https://github.com/orgkeep/orgkeep#readme">README</a> lists the known
+        limitations, and your feedback is welcome in the
+        <a href="https://github.com/orgkeep/orgkeep/issues">issues</a>.
+      </p>
+
+      <h3 class="subhead" id="java-library">Read the tokens in Java</h3>
+      <p class="section-lead">
+        <a href="https://github.com/orgkeep/orgkeep-token">orgkeep-token</a> reads an Orgkeep token in your own API:
+        roles, quotas and the claims of the organisation, and it counts the calls against the quota pools. It is published on
+        <a href="https://central.sonatype.com/artifact/org.orgkeep/orgkeep-token">Maven Central</a> under the group
+        <code>org.orgkeep</code>, version 0.1.0, and versioned on its own: its version does not follow Orgkeep's.
+        It reads the tokens of Orgkeep 0.4.0 and later, and needs Java 17 or later (Java 21 with Quarkus 4).
+      </p>
+      <p>
+        Pick one of the three artifacts. The two framework modules bring the core with them, so you need only one.
+      </p>
+
+      <h4>Plain Java, no dependency: <code>orgkeep-token</code></h4>
+      <p class="code-label">Maven</p>
+      <pre class="code"><code>&lt;dependency&gt;
+  &lt;groupId&gt;org.orgkeep&lt;/groupId&gt;
+  &lt;artifactId&gt;orgkeep-token&lt;/artifactId&gt;
+  &lt;version&gt;0.1.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+      <p class="code-label">Gradle</p>
+      <pre class="code"><code>implementation("org.orgkeep:orgkeep-token:0.1.0")</code></pre>
+
+      <h4>Spring Boot 4: <code>orgkeep-token-spring</code></h4>
+      <p class="code-label">Maven</p>
+      <pre class="code"><code>&lt;dependency&gt;
+  &lt;groupId&gt;org.orgkeep&lt;/groupId&gt;
+  &lt;artifactId&gt;orgkeep-token-spring&lt;/artifactId&gt;
+  &lt;version&gt;0.1.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+      <p class="code-label">Gradle</p>
+      <pre class="code"><code>implementation("org.orgkeep:orgkeep-token-spring:0.1.0")</code></pre>
+
+      <h4>Quarkus 3.x and 4.x: <code>orgkeep-token-quarkus</code></h4>
+      <p class="code-label">Maven</p>
+      <pre class="code"><code>&lt;dependency&gt;
+  &lt;groupId&gt;org.orgkeep&lt;/groupId&gt;
+  &lt;artifactId&gt;orgkeep-token-quarkus&lt;/artifactId&gt;
+  &lt;version&gt;0.1.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+      <p class="code-label">Gradle</p>
+      <pre class="code"><code>implementation("org.orgkeep:orgkeep-token-quarkus:0.1.0")</code></pre>
+
+      <p>
+        The <a href="/docs/latest/guides/integrators/">guide for integrators</a> shows how to use them.
       </p>
     </div>
   </section>

@@ -51,7 +51,7 @@
       </div>
       <p class="hero-note">Open source, Apache 2.0 &middot; Early preview (0.x) &middot; Java 25, Quarkus, Keycloak 26</p>
       <a href="images/organisations.png" class="hero-shot">
-        <img src="images/organisations.png" alt="The organisations of a realm in the Orgkeep dashboard: name, domains, owner, members, products and status" width="1440" height="640">
+        <img src="images/organisations.png" alt="The organisations of a realm in the Orgkeep dashboard: name, email domains, owner, seats, products and status" width="1440" height="800">
       </a>
     </div>
   </section>
@@ -95,6 +95,18 @@
         <div class="feature">
           <h3>Quotas in the token</h3>
           <p>The quota of the organisation, and of a team if it has its own budget. Orgkeep does not count the usage: your API keeps its counters.</p>
+        </div>
+        <div class="feature">
+          <h3>Hard and soft limits</h3>
+          <p>A hard quota is the ceiling your API enforces. A soft one marks a postpaid customer: the call goes through, and you bill the overage.</p>
+        </div>
+        <div class="feature">
+          <h3>Two-factor authentication per organisation</h3>
+          <p>An organisation can require an authenticator app from its members, and you can impose it so that its admins cannot turn it off.</p>
+        </div>
+        <div class="feature">
+          <h3>Service accounts</h3>
+          <p>Each organisation has its own service accounts for machine-to-machine calls, with the rights and quotas its teams give them.</p>
         </div>
         <div class="feature">
           <h3>No Keycloak extension</h3>
@@ -165,11 +177,13 @@
         </p>
         <p>
           Here, Paul of the team <code>sales</code> of <code>acme</code>: search on the billing repository is shared by
-          the whole organisation (200 a day) and his team has a budget of its own (50 a day).
+          the whole organisation (200 a day) and his team has a budget of its own (50 a day). Search on the shop
+          repository has a <em>soft</em> limit: past 100 a day the call still goes through, and you bill the overage.
         </p>
         <p>
-          Example APIs in <a href="https://github.com/orgkeep/orgkeep-examples">Spring Boot, Vert.x and a Go gateway</a>
-          show how to read them, with full or lightweight tokens.
+          Example APIs in <a href="https://github.com/orgkeep/orgkeep-examples">Spring Boot, Quarkus, Vert.x and a Go gateway</a>
+          show how to read them, with full or lightweight tokens, and the
+          <a href="/download/#java-library">Java library</a> reads them for you in plain Java, Spring Boot or Quarkus.
         </p>
       </div>
 <pre class="code"><code>"aud": ["prod"],
@@ -181,13 +195,14 @@
 },
 "prod.billing.search": {
   "quotas": [
-    { "pool": "/",      "limit": 200, "cycle": "daily" },
-    { "pool": "/sales", "limit": 50,  "cycle": "daily" }
+    { "pool": "/sales", "quota": 50,  "cycle": "daily" },
+    { "pool": "/",      "quota": 200, "cycle": "daily" }
   ]
 },
 "prod.shop.search": {
   "quotas": [
-    { "pool": "/", "limit": 100, "cycle": "daily" }
+    { "pool": "/", "quota": 100,
+      "limit": "soft", "cycle": "daily" }
   ]
 }</code></pre>
     </div>
@@ -230,6 +245,10 @@
         <a class="repo" href="https://github.com/orgkeep/orgkeep-examples">
           <h3>orgkeep-examples</h3>
           <p>The demo stack, and example APIs protected by Orgkeep.</p>
+        </a>
+        <a class="repo" href="https://github.com/orgkeep/orgkeep-token">
+          <h3>orgkeep-token</h3>
+          <p>The Java library that reads an Orgkeep token, in plain Java, Spring Boot or Quarkus. Published on Maven Central, versioned on its own.</p>
         </a>
       </div>
     </div>
