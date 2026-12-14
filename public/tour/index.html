@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Orgkeep: quick tour</title>
-  <meta name="description" content="A quick tour of the Orgkeep dashboard: organisation products, catalog products, teams and the token preview.">
+  <meta name="description" content="A quick tour of the Orgkeep dashboard: organisations, products, teams, two-factor authentication, configuration and the token preview.">
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="stylesheet" href="/style.css">
   <meta property="og:title" content="Orgkeep: quick tour">
@@ -41,50 +41,76 @@
   <section class="section">
     <div class="container">
       <h1 class="page-title">A dashboard for the realm owner</h1>
-      <p class="section-lead">Everything the REST API does, without building screens. Click a screenshot to see it full size.</p>
+      <p class="section-lead">Almost everything the REST API does, without building screens. Click a screenshot to see it full size. The pictures come from the demo stack, with a few more organisations and settings added: run it from the <a href="/download/">download page</a> to try it yourself.</p>
 
       <div class="tour-item">
+        <div class="tour-text">
+          <h3>Your customers, at a glance</h3>
+          <p>
+            Every organisation with its owner, its seats (here 4 members out of 20) and the number of products it has. Search by name, filter by product or by an attribute you set on the organisations, or find the organisation of a member by its account id.
+          </p>
+        </div>
+        <a href="/images/organisations.png" class="shot"><img src="/images/organisations.png" alt="The organisations of a realm: name, email domains, owner, seats used out of the maximum, products and status, with search and filters above the list" loading="lazy" width="1440" height="800"></a>
+      </div>
+
+      <div class="tour-item reverse">
         <div class="tour-text">
           <h3>What each organisation negotiated</h3>
           <p>
-            The products of an organisation, per catalog: the features it bought and its quotas. A simple product has
-            one quota, a metered product one per engine it bought.
+            The products of an organisation, per catalog: the features it bought and its quotas. A simple product has one quota, a metered product one per engine it bought. A quota can be hard, or soft for a postpaid customer, as on the shop repository here, where it carries the Soft badge.
           </p>
         </div>
-        <a href="/images/organisation-products.png" class="shot"><img src="/images/organisation-products.png" alt="The products of the organisation acme with their quotas and bought features" loading="lazy" width="1440" height="800"></a>
-      </div>
-
-      <div class="tour-item reverse">
-        <div class="tour-text">
-          <h3>Your catalogs and products</h3>
-          <p>
-            One catalog per environment, its products, their features and parameters, and the roles valid for the whole
-            catalog. Each page shows what your APIs will find in the tokens.
-          </p>
-        </div>
-        <a href="/images/product.png" class="shot"><img src="/images/product.png" alt="A product of the catalog prod with its features, two of them metered" loading="lazy" width="1440" height="800"></a>
+        <a href="/images/organisation-products.png" class="shot"><img src="/images/organisation-products.png" alt="The products of the organisation acme with their quotas, the bought features and a Soft badge on the quota of the shop repository" loading="lazy" width="1440" height="800"></a>
       </div>
 
       <div class="tour-item">
         <div class="tour-text">
-          <h3>Teams, run by the org admins</h3>
+          <h3>Your catalogs and products</h3>
           <p>
-            An org admin gives the products of the organisation to a team, with some of the features it bought and
-            optionally a budget of its own. Members get it at their next login.
+            One catalog per environment, its products, their features and parameters, and the roles valid for the whole catalog. Features can be metered, each bought with its own quota. When a change would alter a product that organisations already use, New version creates its next version, prefilled. Each page shows what your APIs will find in the tokens.
           </p>
         </div>
-        <a href="/images/team.png" class="shot"><img src="/images/team.png" alt="The team sales of acme: its members and the products it gives" loading="lazy" width="1440" height="800"></a>
+        <a href="/images/product.png" class="shot"><img src="/images/product.png" alt="The product billing of the catalog prod: its features, two of them metered, and the buttons Edit, New version and Delete" loading="lazy" width="1440" height="800"></a>
       </div>
 
       <div class="tour-item reverse">
         <div class="tour-text">
-          <h3>See the token before your users do</h3>
+          <h3>Teams, run by the org admins</h3>
           <p>
-            The claims a member would get, computed by Keycloak itself, for the catalogs an application asks for.
-            Nothing that could be used to call an API.
+            An org admin gives the products of the organisation to a team, with some of the features it bought and optionally a budget of its own. Members and service accounts of the organisation can join a team, and get what it gives at their next login or token refresh.
           </p>
         </div>
-        <a href="/images/token-preview.png" class="shot"><img src="/images/token-preview.png" alt="The token preview of Paul: the roles of the catalog prod" loading="lazy" width="1440" height="800"></a>
+        <a href="/images/team.png" class="shot"><img src="/images/team.png" alt="The team sales of acme: its member, its service accounts section, and the products it gives with their features and the quota of the team" loading="lazy" width="1440" height="800"></a>
+      </div>
+
+      <div class="tour-item">
+        <div class="tour-text">
+          <h3>Members, roles and two-factor authentication</h3>
+          <p>
+            The org admins can require an authenticator app from every member of their organisation, or you impose it so that they cannot turn it off. The member list shows the role, the status and whether the second factor is set up. You can suspend a member, and reset their second factor when they lose their phone.
+          </p>
+        </div>
+        <a href="/images/organisation-members.png" class="shot"><img src="/images/organisation-members.png" alt="The members of the organisation acme with their role, status and two-factor state, under the two-factor switches and the seats of the organisation" loading="lazy" width="1440" height="800"></a>
+      </div>
+
+      <div class="tour-item reverse">
+        <div class="tour-text">
+          <h3>The settings of your realm</h3>
+          <p>
+            The Configuration page groups the realm settings in tabs. Under Tokens: lightweight tokens, for tokens that are too big, and the organisation attributes that your APIs read as claims in the tokens. The other tabs cover your applications, the login pages, the email server and the Orgkeep API. The language of the dashboard is picked in the header.
+          </p>
+        </div>
+        <a href="/images/configuration.png" class="shot"><img src="/images/configuration.png" alt="The Tokens tab of the Configuration page: the lightweight tokens switch, the service accounts switch and the token attributes, with the other tabs and the language selector" loading="lazy" width="1440" height="800"></a>
+      </div>
+
+      <div class="tour-item">
+        <div class="tour-text">
+          <h3>See the token before your users do</h3>
+          <p>
+            The claims a member would get, computed by Keycloak itself, for the catalogs an application asks for. Here Paul has two pools on billing search, one for his team and one for the organisation, and a soft limit on shop search. Nothing that could be used to call an API.
+          </p>
+        </div>
+        <a href="/images/token-preview.png" class="shot"><img src="/images/token-preview.png" alt="The token preview of Paul Lefebvre: the quota pools of billing search for the team sales and the organisation, and a soft limit on shop search" loading="lazy" width="1440" height="800"></a>
       </div>
 
       <div class="hero-actions tour-cta">
