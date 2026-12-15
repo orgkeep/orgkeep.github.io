@@ -104,7 +104,8 @@ docker compose up -d --build</code></pre>
       <h3 class="subhead" id="java-library">Read the tokens in Java</h3>
       <p class="section-lead">
         <a href="https://github.com/orgkeep/orgkeep-token">orgkeep-token</a> reads an Orgkeep token in your own API:
-        roles, quotas and the claims of the organisation, and it counts the calls against the quota pools. It is published on
+        roles, quotas and the claims of the organisation, and counts the calls against the quota pools inside your
+        API (Orgkeep itself does not count usage). It is published on
         <a href="https://central.sonatype.com/artifact/org.orgkeep/orgkeep-token">Maven Central</a> under the group
         <code>org.orgkeep</code>, version 0.1.0, and versioned on its own: its version does not follow Orgkeep's.
         It reads the tokens of Orgkeep 0.4.0 and later, and needs Java 17 or later (Java 21 with Quarkus 4).
