@@ -76,7 +76,17 @@
 
       <p>
         Images are tagged by release (for example <code>:0.4.0</code>) as well as <code>:latest</code>. Pin a version
-        in production &mdash; Orgkeep is still 0.x, with no upgrade path between versions.
+        &mdash; Orgkeep is still 0.x, with no upgrade path between versions.
+      </p>
+
+      <h3 class="subhead">Verify an image</h3>
+      <p>
+        From Orgkeep 0.5.0 on, the images published by the release workflow carry a build provenance attestation and an
+        SBOM. Verify one with the GitHub CLI:
+      </p>
+      <pre class="code"><code>gh attestation verify oci://ghcr.io/orgkeep/orgkeep:&lt;version&gt; --owner orgkeep</code></pre>
+      <p>
+        The images of 0.4.0 and older have no attestation.
       </p>
 
       <h3 class="subhead">Try the demo stack</h3>
@@ -93,11 +103,11 @@ docker compose up -d --build</code></pre>
         the demo accounts and the first screens to look at.
       </p>
       <p>
-        Orgkeep is an <strong>early preview (0.x)</strong>: ready to be tried, including in production behind a
-        reverse proxy (see the <a href="/docs/latest/deploy/production/">production deployment guide</a>). There is
-        no upgrade path between 0.x versions: a change of format applies to new objects only, and a realm may have
-        to be created again. The <a href="https://github.com/orgkeep/orgkeep#readme">README</a> lists the known
-        limitations, and your feedback is welcome in the
+        Orgkeep is an <strong>early preview (0.x)</strong>: ready to be tried and evaluated, not yet for
+        production: Orgkeep will be production-ready with its 1.0. There is no upgrade path between 0.x versions:
+        a change of format applies to new objects only, and a realm may have to be created again. The
+        <a href="https://github.com/orgkeep/orgkeep#readme">README</a> lists the known limitations, and your
+        feedback is welcome in the
         <a href="https://github.com/orgkeep/orgkeep/issues">issues</a>.
       </p>
 
