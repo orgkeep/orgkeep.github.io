@@ -26,13 +26,20 @@ secrets, health probes and the settings below that must never reach a real deplo
 | `ORGKEEP_KEYCLOAK_CLIENT_SECRET` | **required** | Secret of the client `orgkeep-admin` of the realm, whose service account Orgkeep calls the Keycloak admin API with. Given to the client when Orgkeep creates the realm |
 | `ORGKEEP_KEYCLOAK_CLIENT_ID` | `orgkeep-admin` | The id of that client |
 | `KEYCLOAK_ADMIN_USER` / `KEYCLOAK_ADMIN_PASSWORD` | none | An admin of the `master` realm, **for the first startup only**: Orgkeep uses it to create the realm and its client, nothing else. Remove them afterwards |
-| `ORGKEEP_KEYCLOAK_PUBLIC_URL` | the base of `KEYCLOAK_URL` | Keycloak as the browsers see it (`https://login.example.com`): the issuer of the tokens and the console link shown to the realm owner. Set it when `KEYCLOAK_URL` is an internal URL |
+| `ORGKEEP_KEYCLOAK_PUBLIC_URL` | the base of `KEYCLOAK_URL` | Keycloak as the browsers see it (`https://login.example.com`): the issuer of the tokens. Set it when `KEYCLOAK_URL` is an internal URL |
+| `ORGKEEP_KEYCLOAK_ADMIN_URL` | `ORGKEEP_KEYCLOAK_PUBLIC_URL` | The Keycloak console as the realm owner's browser sees it (`https://admin.example.com`, the `KC_HOSTNAME_ADMIN` of Keycloak): the console link shown to the realm owner. Only that link uses it |
 
 ### How Orgkeep calls Keycloak
 
 At runtime, Orgkeep calls the Keycloak admin API as the service account of the client `orgkeep-admin` of **its own
 realm**, with the role `realm-management/realm-admin` of that realm only: a leak of its secret exposes that realm, not
 the whole Keycloak. The credentials of the `master` realm are never kept.
+
+This role, with *Full scope allowed*, lets Orgkeep do everything in that realm (users, clients and their secrets, roles,
+groups, flows, realm settings, impersonation) and nothing in other realms or in `master`. The smallest set of rights
+Orgkeep needs has not been established yet: reducing them is planned for 0.5
+([#123](https://github.com/orgkeep/orgkeep/issues/123)). The details are in
+[Privileges](../../concepts/architecture/#privileges).
 
 - **First startup**: the realm does not exist yet. With `KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD`, Orgkeep
   creates, in one call to Keycloak, the realm, the client `orgkeep-admin` (with the secret `ORGKEEP_KEYCLOAK_CLIENT_SECRET`)
@@ -49,7 +56,7 @@ say what to check:
 | Message | Cause |
 |---|---|
 | `Realm '...' not found at ...` | The realm does not exist and `KEYCLOAK_ADMIN_USER` / `KEYCLOAK_ADMIN_PASSWORD` are not set. Set them for the first startup, and check `KEYCLOAK_URL` and `ORGKEEP_REALM_NAME` |
-| `Keycloak refused the client '...'` | Wrong `ORGKEEP_KEYCLOAK_CLIENT_SECRET`, or the client was deleted or disabled (see Clients > `orgkeep-admin` > Credentials; the events of the realm tell which). A deleted client is created again: confidential, service account enabled, *Full scope allowed* on, service account role `realm-management/realm-admin` |
+| `Keycloak refused the client '...'` | Wrong `ORGKEEP_KEYCLOAK_CLIENT_SECRET`, or the client was deleted or disabled (see Clients > `orgkeep-admin` > Credentials; if the admin events are on in the realm, they tell which). A deleted client is created again: confidential, service account enabled, *Full scope allowed* on, service account role `realm-management/realm-admin` |
 | `The client '...' lacks rights on the admin API` | The service account lost `realm-management/realm-admin`, or *Full scope allowed* is off (Clients > `orgkeep-admin` > Client scopes > Dedicated scope) |
 | `Keycloak refused KEYCLOAK_ADMIN_USER / KEYCLOAK_ADMIN_PASSWORD` | The admin of `master` was refused at the first startup |
 
@@ -120,8 +127,14 @@ server in the dashboard (**Configuration**, **Email server** tab, see [The dashb
 | `ORGKEEP_SMTP_FROM` | **required** with a host | Sender address |
 | `ORGKEEP_SMTP_FROM_DISPLAY_NAME` | none | Sender name |
 | `ORGKEEP_SMTP_USERNAME` / `ORGKEEP_SMTP_PASSWORD` | none | Authentication, enabled when the username is set |
-| `ORGKEEP_SMTP_STARTTLS` / `ORGKEEP_SMTP_SSL` | `false` | |
+| `ORGKEEP_SMTP_STARTTLS` | `true` | On by default: invitation and password-reset links travel in these emails. Turn it off only for a relay on your own network (Mailpit in the demo). Opportunistic: the connection is upgraded to TLS when the server offers STARTTLS, and the mail goes in clear when it does not, so an attacker on the network path can remove the offer and read the mail. For a server outside your network, use `ORGKEEP_SMTP_SSL` |
+| `ORGKEEP_SMTP_SSL` | `false` | Implicit TLS from the first byte (usually port 465). Never falls back to clear text. Exclusive with STARTTLS: when `true`, STARTTLS is stored `false` |
 | `ORGKEEP_INVITATION_LINK_LIFESPAN` | `72h` | Validity of the link of the invitation email |
+
+## Concurrency and background operations
+
+| Variable | Default | What |
+|---|---|---|
 | `ORGKEEP_LOCKS_MAX_WAIT` | `2s` | How long a short write (adding or removing a member, creating an organisation) waits for a change in progress on the same organisation before answering `409`. Enabling, disabling and deleting an organisation never wait |
 | `ORGKEEP_ORGANISATIONS_OPERATIONS_CONCURRENCY` | `2` | Organisations enabled or disabled at the same time in the background (at least 1). The members of one organisation are processed one by one |
 | `ORGKEEP_ORGANISATIONS_OPERATIONS_RETRY_DELAYS` | `10s,1m,5m` | Delay before each retry of a failed enable or disable: its size is the number of retries, after which the operation is reported as failed on the organisation |
